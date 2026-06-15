@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Reint</title>
+<meta name="description" content="Skann strekkoder og finn ut om norske dagligvarer er ultraprosesserte.">
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1F3A2E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Reint">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+<style>
+  :root{
+    --bg: #F6F2EA;
+    --ink: #1F2A22;
+    --forest: #1F3A2E;
+    --moss: #5C7A5E;
+    --paper: #FFFFFF;
+    --line: #E2DACB;
+    --green: #2F8F5B;
+    --green-bg: #E4F3EA;
+    --red: #C8533D;
+    --red-bg: #FBEAE5;
+    --amber: #D69A3C;
+    --amber-bg: #FBF1DD;
+    --muted: #8A8378;
+    --radius: 18px;
+    --radius-sm: 12px;
+    font-size: 16px;
+  }
+
+  *{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html,body{
+    margin:0; padding:0;
+    height:100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, "SF Pro Text", "Segoe UI", Helvetica, Arial, sans-serif;
+    overscroll-behavior: none;
+  }
+
+  body{
+    display:flex;
+    flex-direction:column;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .display{
+    font-family: "New York", "Iowan Old Style", "Georgia", serif;
+    letter-spacing: -0.01em;
+  }
+
+  /* ---- Screens ---- */
+  .screen{
+    flex: 1;
+    display:none;
+    flex-direction: column;
+    width:100%;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: env(safe-area-inset-top) 20px calc(env(safe-area-inset-bottom) + 20px);
+    position: relative;
+  }
+  .screen.active{ display:flex; }
+
+  /* ================= HOME ================= */
+  #screen-home{
+    justify-content: flex-start;
+    padding-top: max(env(safe-area-inset-top), 28px);
+  }
+
+  .home-top{
+    padding-top: 18px;
+    padding-bottom: 36px;
+  }
+
+  .brand{
+    display:flex;
+    align-items:baseline;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .brand-mark{
+    width: 34px; height: 34px;
+    border-radius: 10px;
+    background: var(--forest);
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .brand-mark svg{ width:18px; height:18px; }
+
+  .brand h1{
+    font-size: 30px;
+    margin:0;
+    font-weight: 600;
+    color: var(--forest);
+  }
+
+  .tagline{
+    color: var(--moss);
+    font-size: 15px;
+    margin: 0 0 28px;
+    line-height: 1.5;
+    max-width: 320px;
+  }
+
+  .home-actions{
+    display:flex;
+    flex-direction:column;
+    gap: 14px;
+  }
+
+  .action-card{
+    display:flex;
+    align-items:center;
+    gap: 16px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+    text-align:left;
+    cursor:pointer;
+    transition: transform .15s ease, box-shadow .15s ease;
+    box-shadow: 0 1px 2px rgba(31,42,34,0.03);
+  }
+  .action-card:active{ transform: scale(0.98); }
+
+  .action-card.primary{
+    background: var(--forest);
+    border-color: var(--forest);
+    color: var(--paper);
+  }
+
+  .action-icon{
+    width: 48px; height:48px;
+    border-radius: 14px;
+    background: var(--green-bg);
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .action-card.primary .action-icon{
+    background: rgba(255,255,255,0.14);
+  }
+  .action-icon svg{ width:24px; height:24px; }
+
+  .action-text h2{
+    margin:0 0 2px;
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .action-text p{
+    margin:0;
+    font-size: 13.5px;
+    opacity: .72;
+    line-height:1.4;
+  }
+  .action-card.primary .action-text p{ opacity:.78; }
+
+  .action-card .chev{
+    margin-left:auto;
+    opacity:.35;
+    flex-shrink:0;
+  }
+  .action-card.primary .chev{ opacity:.6; }
+
+  .home-bottom{
+    text-align:center;
+    padding-top: 18px;
+    margin-top: auto;
+  }
+  .home-bottom p{
+    font-size: 12px;
+    color: var(--muted);
+    margin:0;
+    line-height:1.6;
+  }
+
+  /* ================= TOPBAR (shared) ================= */
+  .topbar{
+    display:flex;
+    align-items:center;
+    gap: 10px;
+    padding: max(env(safe-area-inset-top), 18px) 0 16px;
+    position: sticky;
+    top:0;
+    background: var(--bg);
+    z-index: 5;
+  }
+  .topbar h2{
+    font-size: 19px;
+    margin:0;
+    font-weight: 600;
+    color: var(--forest);
+  }
+  .back-btn{
+    width: 38px; height: 38px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    flex-shrink:0;
+    color: var(--ink);
+  }
+  .back-btn:active{ background: var(--line); }
+  .back-btn svg{ width:20px; height:20px; }
+
+  /* ================= SCANNER ================= */
+  #screen-scan{ padding-left:0; padding-right:0; max-width: 100%; }
+  #screen-scan .topbar{
+    padding-left:20px; padding-right:20px;
+    max-width: 560px;
+    margin: 0 auto;
+    width:100%;
+  }
+
+  .scan-stage{
+    position: relative;
+    flex:1;
+    background:#000;
+    border-radius: 24px;
+    margin: 0 16px;
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height: 320px;
+  }
+
+  #video{
+    width:100%; height:100%;
+    object-fit: cover;
+    display:block;
+  }
+
+  .scan-frame{
+    position:absolute;
+    inset: 0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    pointer-events:none;
+  }
+  .scan-window{
+    width: 78%;
+    aspect-ratio: 16/9;
+    border-radius: 16px;
+    border: 2.5px solid rgba(255,255,255,0.85);
+    box-shadow: 0 0 0 2000px rgba(0,0,0,0.32);
+    position: relative;
+  }
+  .scan-window::before, .scan-window::after,
+  .scan-corner-tl, .scan-corner-br{
+    content:'';
+  }
+  .scan-line{
+    position:absolute;
+    left: 6%;
+    right: 6%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #6FE3A4, transparent);
+    top: 50%;
+    animation: scanmove 2.2s ease-in-out infinite;
+    box-shadow: 0 0 8px 1px rgba(111,227,164,0.6);
+  }
+  @keyframes scanmove{
+    0%,100% { top: 12%; }
+    50% { top: 88%; }
+  }
+
+  .scan-hint{
+    position:absolute;
+    bottom: 28px;
+    left:0; right:0;
+    text-align:center;
+    color: rgba(255,255,255,0.9);
+    font-size: 14px;
+    padding: 0 24px;
+  }
+  .scan-hint strong{ display:block; font-size:15px; margin-bottom:3px; }
+
+  .scan-state{
+    position:absolute;
+    top: 18px; left:50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.55);
+    color:#fff;
+    font-size: 12.5px;
+    padding: 7px 14px;
+    border-radius: 14px;
+    backdrop-filter: blur(4px);
+    display:flex; align-items:center; gap:7px;
+    max-width: 80%;
+    text-align: center;
+  }
+  .dot{
+    width:7px; height:7px; border-radius:50%;
+    background: #6FE3A4;
+    animation: pulse 1.4s infinite;
+  }
+  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:.3;} }
+
+  .scan-fallback{
+    margin: 16px;
+    margin-top: 14px;
+  }
+  .manual-link{
+    display:block;
+    text-align:center;
+    color: var(--moss);
+    font-size: 14px;
+    padding: 12px;
+    text-decoration:none;
+    font-weight: 500;
+  }
+
+  .camera-error{
+    color:#fff;
+    text-align:center;
+    padding: 0 28px;
+    line-height:1.6;
+    font-size:14.5px;
+  }
+  .camera-error strong{ display:block; font-size:17px; margin-bottom:8px; color:#fff; }
+
+  /* ================= MANUAL ================= */
+  .field-label{
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--moss);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 0 0 8px;
+  }
+  .manual-input{
+    width:100%;
+    font-size: 22px;
+    font-family: -apple-system, monospace;
+    letter-spacing: 0.06em;
+    padding: 16px 16px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    margin-bottom: 14px;
+  }
+  .manual-input:focus{ outline:none; border-color: var(--forest); }
+
+  .btn{
+    display:flex; align-items:center; justify-content:center;
+    gap:8px;
+    width:100%;
+    padding: 16px;
+    border-radius: var(--radius-sm);
+    border:none;
+    font-size:16px;
+    font-weight:600;
+    cursor:pointer;
+    font-family: inherit;
+  }
+  .btn-primary{ background: var(--forest); color:#fff; }
+  .btn-primary:active{ opacity:.85; }
+  .btn-primary:disabled{ opacity:.4; }
+  .btn-ghost{
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--line);
+  }
+
+  .manual-note{
+    margin-top: 20px;
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .recent-list{ margin-top: 30px; }
+  .recent-list h3{
+    font-size: 13px;
+    font-weight:600;
+    color: var(--moss);
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    margin: 0 0 10px;
+  }
+  .recent-item{
+    display:flex; align-items:center; gap:12px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    cursor:pointer;
+  }
+  .recent-item img{
+    width: 38px; height:38px; border-radius:8px; object-fit:cover;
+    background: var(--bg);
+    flex-shrink:0;
+  }
+  .recent-dot{
+    width:10px; height:10px; border-radius:50%;
+    flex-shrink:0;
+  }
+  .recent-text{ flex:1; min-width:0; }
+  .recent-text .rn{ font-size:14.5px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .recent-text .rb{ font-size:12.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+  .empty-state{
+    text-align:center;
+    color: var(--muted);
+    font-size: 14px;
+    padding: 40px 20px;
+    line-height:1.6;
+  }
+
+  /* ================= RESULT ================= */
+  #screen-result{ overflow-y:auto; -webkit-overflow-scrolling: touch; }
+
+  .result-loading{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:16px;
+    color: var(--muted);
+    font-size:14.5px;
+  }
+  .spinner{
+    width: 34px; height:34px;
+    border-radius:50%;
+    border: 3px solid var(--line);
+    border-top-color: var(--forest);
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin{ to{ transform: rotate(360deg); } }
+
+  .result-header{
+    display:flex; gap:16px; align-items:flex-start;
+    margin-bottom: 18px;
+  }
+  .result-img{
+    width: 84px; height:84px;
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    flex-shrink:0;
+  }
+  .result-img.placeholder{
+    display:flex; align-items:center; justify-content:center;
+    color: var(--muted);
+  }
+  .result-title h2{
+    margin: 0 0 4px;
+    font-size: 21px;
+    font-weight: 700;
+    line-height:1.25;
+  }
+  .result-title .brand-name{
+    font-size: 14px;
+    color: var(--moss);
+    margin:0 0 2px;
+  }
+  .result-title .barcode-num{
+    font-size: 12px;
+    color: var(--muted);
+    font-family: -apple-system, monospace;
+  }
+
+  .verdict-card{
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    display:flex;
+    gap: 14px;
+    align-items:flex-start;
+  }
+  .verdict-card.red{ background: var(--red-bg); }
+  .verdict-card.green{ background: var(--green-bg); }
+  .verdict-card.amber{ background: var(--amber-bg); }
+
+  .verdict-icon{
+    width: 44px; height:44px;
+    border-radius: 50%;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .verdict-card.red .verdict-icon{ background: var(--red); }
+  .verdict-card.green .verdict-icon{ background: var(--green); }
+  .verdict-card.amber .verdict-icon{ background: var(--amber); }
+  .verdict-icon svg{ width:24px; height:24px; color:#fff; }
+
+  .verdict-text h3{
+    margin: 0 0 4px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .verdict-card.red h3{ color: #8C3A28; }
+  .verdict-card.green h3{ color: #1F6B43; }
+  .verdict-card.amber h3{ color: #92660E; }
+
+  .verdict-text p{
+    margin:0;
+    font-size: 13.5px;
+    line-height:1.5;
+    color: var(--ink);
+    opacity: .8;
+  }
+
+  .nova-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    margin-top:10px;
+    font-size: 11.5px;
+    font-weight:600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.6);
+  }
+  .verdict-card.red .nova-badge{ color:#8C3A28; }
+  .verdict-card.green .nova-badge{ color:#1F6B43; }
+  .verdict-card.amber .nova-badge{ color:#92660E; }
+
+  .section{
+    margin-bottom: 16px;
+  }
+  .section h3{
+    font-size: 13px;
+    font-weight:600;
+    color: var(--moss);
+    text-transform: uppercase;
+    letter-spacing:0.04em;
+    margin: 0 0 8px;
+  }
+  .section-card{
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+  .ingredients-text{ word-break: break-word; }
+
+  .additive-list{
+    display:flex; flex-wrap:wrap; gap:6px;
+    margin-top:10px;
+  }
+  .additive-chip{
+    font-size:12px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px 10px;
+    color: var(--moss);
+    font-weight:500;
+  }
+
+  .result-actions{
+    display:flex; gap:10px;
+    margin-top: 8px;
+    padding-bottom: 10px;
+  }
+  .result-actions .btn{ flex:1; }
+
+  .source-note{
+    text-align:center;
+    font-size:11.5px;
+    color: var(--muted);
+    margin-top: 14px;
+    line-height:1.6;
+  }
+  .source-note a{ color: var(--moss); }
+
+  /* not found */
+  .notfound{
+    flex:1;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    text-align:center;
+    gap: 14px;
+    padding: 20px;
+  }
+  .notfound .ic{
+    width:64px; height:64px;
+    border-radius:50%;
+    background: var(--paper);
+    border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    color: var(--muted);
+  }
+  .notfound h3{ margin:0; font-size:18px; }
+  .notfound p{ margin:0; color:var(--muted); font-size:14px; line-height:1.6; max-width:280px; }
+  .notfound .btn{ margin-top:8px; max-width:240px; }
+
+  /* ================= HISTORY ================= */
+  .history-filters{
+    display:flex; gap:8px;
+    margin-bottom: 14px;
+  }
+  .filter-chip{
+    font-size:13px; font-weight:600;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--moss);
+    cursor:pointer;
+  }
+  .filter-chip.active{
+    background: var(--forest);
+    color:#fff;
+    border-color: var(--forest);
+  }
+
+  .hist-list{ overflow-y:auto; flex:1; -webkit-overflow-scrolling: touch; }
+
+  .info-block{
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 14px;
+    font-size: 14px;
+    line-height:1.65;
+  }
+  .info-block h3{
+    margin:0 0 8px;
+    font-size: 15px;
+    font-weight:700;
+  }
+  .info-block p{ margin:0 0 8px; color: var(--ink); }
+  .info-block p:last-child{ margin-bottom:0; }
+  .legend-row{
+    display:flex; align-items:center; gap:10px;
+    margin: 6px 0;
+  }
+  .legend-dot{ width:14px; height:14px; border-radius:50%; flex-shrink:0; }
+
+  .clear-history{
+    text-align:center;
+    color: var(--red);
+    font-size: 13.5px;
+    font-weight:600;
+    padding: 14px;
+    cursor:pointer;
+  }
+
+  /* utility */
+  .hidden{ display:none !important; }
+</style>
+</head>
+<body>
+
+<!-- ============ HOME ============ -->
+<section id="screen-home" class="screen active">
+  <div class="home-top">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M5 8h14M5 12h14M5 16h9" stroke="#6FE3A4" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="19" cy="16" r="1.6" fill="#6FE3A4"/>
+        </svg>
+      </div>
+      <h1 class="display">Reint</h1>
+    </div>
+    <p class="tagline">Skann strekkoden på en dagligvare og finn ut med en gang om den er ultraprosessert.</p>
+  </div>
+
+  <div class="home-actions">
+    <button class="action-card primary" onclick="goTo('scan')">
+      <div class="action-icon">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 8V5a1 1 0 0 1 1-1h3M20 8V5a1 1 0 0 0-1-1h-3M4 16v3a1 1 0 0 0 1 1h3M20 16v3a1 1 0 0 1-1 1h-3M3 12h18" stroke="#6FE3A4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="action-text">
+        <h2>Skann strekkode</h2>
+        <p>Kameraet fanger koden automatisk</p>
+      </div>
+      <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+
+    <button class="action-card" onclick="goTo('manual')">
+      <div class="action-icon">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z" stroke="#2F8F5B" stroke-width="2"/>
+          <path d="M21 21l-3.5-3.5" stroke="#2F8F5B" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="action-text">
+        <h2>Søk manuelt</h2>
+        <p>Skriv inn strekkoden selv</p>
+      </div>
+      <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+
+    <button class="action-card" onclick="goTo('history')">
+      <div class="action-icon">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 8v4l3 3" stroke="#2F8F5B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M3.05 11a9 9 0 1 0 .5-4" stroke="#2F8F5B" stroke-width="2" stroke-linecap="round"/>
+          <path d="M3 4v4h4" stroke="#2F8F5B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="action-text">
+        <h2>Historikk og info</h2>
+        <p>Tidligere skanninger og forklaring</p>
+      </div>
+      <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+
+  <div class="home-bottom">
+    <p>Data fra Open Food Facts · vurdering basert på NOVA-klassifisering</p>
+  </div>
+</section>
+
+<!-- ============ SCAN ============ -->
+<section id="screen-scan" class="screen">
+  <div class="topbar">
+    <button class="back-btn" onclick="leaveScan()">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <h2>Skann strekkode</h2>
+  </div>
+
+  <div class="scan-stage">
+    <video id="video" playsinline muted autoplay></video>
+    <div class="scan-state" id="scanState">
+      <span class="dot"></span><span id="scanStateText">Starter kamera…</span>
+    </div>
+    <div class="scan-frame" id="scanFrame">
+      <div class="scan-window"><div class="scan-line"></div></div>
+      <div class="scan-hint">
+        <strong>Hold strekkoden i rammen</strong>
+        Den fanges automatisk
+      </div>
+    </div>
+    <div class="camera-error hidden" id="cameraError">
+      <strong>Fant ikke kameraet</strong>
+      <span id="cameraErrorMsg">Gi appen tilgang til kameraet i innstillingene, eller søk strekkoden manuelt.</span>
+    </div>
+  </div>
+
+  <div class="scan-fallback">
+    <a class="manual-link" onclick="goTo('manual')">Skriv inn strekkode manuelt i stedet →</a>
+  </div>
+</section>
+
+<!-- ============ MANUAL ============ -->
+<section id="screen-manual" class="screen">
+  <div class="topbar">
+    <button class="back-btn" onclick="goTo('home')">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <h2>Søk manuelt</h2>
+  </div>
+
+  <p class="field-label">Strekkode (EAN)</p>
+  <input class="manual-input" id="manualInput" type="tel" inputmode="numeric" pattern="[0-9]*" placeholder="f.eks. 7038010009457" maxlength="14">
+  <button class="btn btn-primary" id="manualSearchBtn" onclick="searchManual()">Søk</button>
+
+  <p class="manual-note">Strekkoden finner du som regel under det vertikale linjemønsteret på pakningen — vanligvis 8 eller 13 sifre.</p>
+
+  <div class="recent-list" id="manualRecent"></div>
+</section>
+
+<!-- ============ RESULT ============ -->
+<section id="screen-result" class="screen">
+  <div class="topbar">
+    <button class="back-btn" onclick="backFromResult()">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <h2>Resultat</h2>
+  </div>
+
+  <div id="resultContent"></div>
+</section>
+
+<!-- ============ HISTORY ============ -->
+<section id="screen-history" class="screen">
+  <div class="topbar">
+    <button class="back-btn" onclick="goTo('home')">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <h2>Historikk og info</h2>
+  </div>
+
+  <div class="info-block">
+    <h3>Hva betyr fargene?</h3>
+    <div class="legend-row"><div class="legend-dot" style="background:var(--green)"></div><span><strong>Grønn</strong> — ikke ultraprosessert (NOVA 1–3)</span></div>
+    <div class="legend-row"><div class="legend-dot" style="background:var(--amber)"></div><span><strong>Gul</strong> — usikker / mangler data</span></div>
+    <div class="legend-row"><div class="legend-dot" style="background:var(--red)"></div><span><strong>Rød</strong> — ultraprosessert (NOVA 4)</span></div>
+    <p style="margin-top:10px">Vurderingen bygger på NOVA-klassifiseringen og ingredienslisten fra Open Food Facts. Den er et hjelpemiddel, ikke en absolutt sannhet — sjekk alltid pakningen selv ved tvil.</p>
+  </div>
+
+  <div class="history-filters">
+    <div class="filter-chip active" data-filter="all" onclick="setHistFilter('all')">Alle</div>
+    <div class="filter-chip" data-filter="green" onclick="setHistFilter('green')">Grønn</div>
+    <div class="filter-chip" data-filter="red" onclick="setHistFilter('red')">Rød</div>
+  </div>
+
+  <div class="hist-list" id="histList"></div>
+
+  <div class="clear-history" id="clearHistBtn" onclick="clearHistory()">Tøm historikk</div>
+</section>
+
+<script>
+/* ============================================================
+   STATE / NAVIGATION
+============================================================ */
+let history_stack = ['home'];
+let stream = null;
+let detector = null;
+let scanLoopActive = false;
+let lastCode = null;
+let lastCodeTime = 0;
+let returnAfterResult = 'home';
+
+function goTo(screen, opts){
+  const current = document.querySelector('.screen.active');
+  if(current) current.classList.remove('active');
+  document.getElementById('screen-' + screen).classList.add('active');
+
+  if(screen !== 'scan') stopCamera();
+  if(screen === 'scan') {
+    history_stack.push('scan');
+    startCamera();
+  } else if (!opts || !opts.noPush) {
+    history_stack.push(screen);
+  }
+
+  if(screen === 'manual') renderManualRecent();
+  if(screen === 'history') renderHistory();
+  window.scrollTo(0,0);
+}
+
+function leaveScan(){
+  stopCamera();
+  goTo('home', {noPush:true});
+}
+
+function backFromResult(){
+  goTo(returnAfterResult, {noPush:true});
+}
+
+/* ============================================================
+   STORAGE (local history)
+============================================================ */
+const STORAGE_KEY = 'reint_history_v1';
+
+function loadHistory(){
+  try{
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+  }catch(e){ return []; }
+}
+function saveHistoryEntry(entry){
+  let h = loadHistory();
+  h = h.filter(x => x.code !== entry.code);
+  h.unshift(entry);
+  if(h.length > 60) h = h.slice(0,60);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(h));
+}
+function clearHistory(){
+  if(!confirm('Tømme hele historikken?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  renderHistory();
+  renderManualRecent();
+}
+
+let histFilter = 'all';
+function setHistFilter(f){
+  histFilter = f;
+  document.querySelectorAll('.filter-chip').forEach(c=>{
+    c.classList.toggle('active', c.dataset.filter === f);
+  });
+  renderHistory();
+}
+
+function renderHistory(){
+  const list = document.getElementById('histList');
+  let h = loadHistory();
+  if(histFilter !== 'all') h = h.filter(x => x.verdict === histFilter);
+
+  if(h.length === 0){
+    list.innerHTML = '<div class="empty-state">Ingen skanninger ennå.<br>Skann en strekkode for å se den her.</div>';
+    return;
+  }
+  list.innerHTML = h.map(item => historyRowHTML(item)).join('');
+}
+
+function historyRowHTML(item){
+  const dotColor = item.verdict === 'green' ? 'var(--green)' : item.verdict === 'red' ? 'var(--red)' : 'var(--amber)';
+  const img = item.image
+    ? `<img src="${escapeAttr(item.image)}" alt="">`
+    : `<div class="recent-dot" style="background:${dotColor}"></div>`;
+  const trailingDot = item.image ? `<div class="recent-dot" style="background:${dotColor}"></div>` : '';
+  return `<div class="recent-item" onclick="lookupCode('${item.code}', true)">
+    ${img}
+    <div class="recent-text">
+      <div class="rn">${escapeHTML(item.name || 'Ukjent produkt')}</div>
+      <div class="rb">${escapeHTML(item.brand || item.code)}</div>
+    </div>
+    ${trailingDot}
+  </div>`;
+}
+
+function renderManualRecent(){
+  const wrap = document.getElementById('manualRecent');
+  const h = loadHistory().slice(0,5);
+  if(h.length === 0){ wrap.innerHTML = ''; return; }
+  wrap.innerHTML = '<h3>Nylig søkt</h3>' + h.map(item => historyRowHTML(item)).join('');
+}
+
+function escapeHTML(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function escapeAttr(s){ return escapeHTML(s); }
+
+/* ============================================================
+   CAMERA + BARCODE SCANNING
+============================================================ */
+async function startCamera(){
+  const video = document.getElementById('video');
+  const errBox = document.getElementById('cameraError');
+  const frame = document.getElementById('scanFrame');
+  const stateBox = document.getElementById('scanState');
+  errBox.classList.add('hidden');
+  frame.classList.remove('hidden');
+  stateBox.classList.remove('hidden');
+  setScanState('Starter kamera…');
+  lastCode = null;
+
+  if(!('mediaDevices' in navigator) || !navigator.mediaDevices.getUserMedia){
+    showCameraError('Nettleseren støtter ikke kamera. Bruk "Søk manuelt" i stedet.');
+    return;
+  }
+
+  let mediaStream;
+  try{
+    mediaStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' }, width:{ideal:1280}, height:{ideal:720} },
+      audio: false
+    });
+  }catch(err){
+    let msg = 'Gi appen tilgang til kameraet i innstillingene, eller søk strekkoden manuelt.';
+    if(err && err.name === 'NotAllowedError'){
+      msg = 'Kameratilgang er avslått. Gå til Innstillinger → Safari/Reint og tillat kamera, eller søk strekkoden manuelt.';
+    } else if (err && err.name === 'NotFoundError'){
+      msg = 'Fant ikke noe kamera på denne enheten. Søk strekkoden manuelt i stedet.';
+    }
+    showCameraError(msg);
+    return;
+  }
+
+  stream = mediaStream;
+  video.srcObject = stream;
+  try{ await video.play(); }catch(e){}
+  setScanState('Søker etter strekkode…');
+
+  if('BarcodeDetector' in window){
+    try{
+      const formats = await BarcodeDetector.getSupportedFormats();
+      const wanted = ['ean_13','ean_8','upc_a','upc_e','code_128'].filter(f => formats.includes(f));
+      detector = new BarcodeDetector({ formats: wanted.length ? wanted : formats });
+    }catch(e){
+      detector = new BarcodeDetector();
+    }
+    scanLoopActive = true;
+    requestAnimationFrame(scanLoopNative);
+  } else {
+    // Fallback: load ZXing from CDN (for older Safari without BarcodeDetector)
+    setScanState('Laster skanner…');
+    try{
+      await loadZXing();
+      scanLoopActive = true;
+      startZXingLoop();
+    }catch(zxErr){
+      // Camera works but no scanner library available — keep camera visible,
+      // point user to manual entry instead of hiding everything behind an error.
+      setScanState('Automatisk skanning ikke tilgjengelig');
+      document.getElementById('scanFrame').classList.add('hidden');
+    }
+  }
+}
+
+function showCameraError(msg){
+  document.getElementById('cameraErrorMsg').textContent = msg;
+  document.getElementById('cameraError').classList.remove('hidden');
+  document.getElementById('scanFrame').classList.add('hidden');
+  document.getElementById('scanState').classList.add('hidden');
+}
+
+function setScanState(text){
+  document.getElementById('scanStateText').textContent = text;
+}
+
+function stopCamera(){
+  scanLoopActive = false;
+  detector = null;
+  if(stream){
+    stream.getTracks().forEach(t => t.stop());
+    stream = null;
+  }
+  const video = document.getElementById('video');
+  video.srcObject = null;
+  if(zxingReader){
+    try{ zxingReader.reset(); }catch(e){}
+  }
+}
+
+async function scanLoopNative(){
+  if(!scanLoopActive) return;
+  const video = document.getElementById('video');
+  if(video.readyState >= 2){
+    try{
+      const codes = await detector.detect(video);
+      if(codes && codes.length){
+        handleDetectedCode(codes[0].rawValue);
+        if(!scanLoopActive) return;
+      }
+    }catch(e){ /* keep trying */ }
+  }
+  requestAnimationFrame(scanLoopNative);
+}
+
+/* ---- ZXing fallback (older Safari without BarcodeDetector) ---- */
+let zxingReader = null;
+let zxingLoaded = false;
+function loadZXing(){
+  return new Promise((resolve, reject)=>{
+    if(window.ZXing){ zxingLoaded = true; resolve(); return; }
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/zxing/0.20.0/index.min.js';
+    s.onload = ()=>{ zxingLoaded = true; resolve(); };
+    s.onerror = ()=> reject(new Error('ZXing load failed'));
+    document.head.appendChild(s);
+  });
+}
+function startZXingLoop(){
+  setScanState('Søker etter strekkode…');
+  const video = document.getElementById('video');
+  zxingReader = new ZXing.BrowserMultiFormatReader();
+  zxingReader.decodeFromVideoElement(video, (result, err)=>{
+    if(!scanLoopActive) return;
+    if(result){
+      handleDetectedCode(result.getText());
+    }
+  });
+}
+
+function handleDetectedCode(code){
+  code = (code || '').trim();
+  if(!code) return;
+  const now = Date.now();
+  if(code === lastCode && (now - lastCodeTime) < 4000) return; // debounce same code
+  lastCode = code;
+  lastCodeTime = now;
+
+  setScanState('Funnet: ' + code);
+  // small vibration if available
+  if(navigator.vibrate) navigator.vibrate(40);
+
+  scanLoopActive = false;
+  stopCamera();
+  returnAfterResult = 'scan';
+  lookupCode(code);
+}
+
+/* ============================================================
+   MANUAL SEARCH
+============================================================ */
+function searchManual(){
+  const input = document.getElementById('manualInput');
+  const code = input.value.replace(/\D/g,'').trim();
+  if(!code){
+    input.focus();
+    return;
+  }
+  returnAfterResult = 'manual';
+  lookupCode(code);
+}
+document.addEventListener('DOMContentLoaded', ()=>{
+  const input = document.getElementById('manualInput');
+  if(input){
+    input.addEventListener('keydown', e=>{
+      if(e.key === 'Enter') searchManual();
+    });
+  }
+});
+
+/* ============================================================
+   PRODUCT LOOKUP (Open Food Facts)
+============================================================ */
+async function lookupCode(code, fromHistory){
+  if(fromHistory) returnAfterResult = 'history';
+  goTo('result', {noPush:true});
+  const content = document.getElementById('resultContent');
+  content.innerHTML = `<div class="result-loading">
+      <div class="spinner"></div>
+      <div>Slår opp ${escapeHTML(code)}…</div>
+    </div>`;
+
+  try{
+    const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json`);
+    const data = await res.json();
+
+    if(data.status !== 1 || !data.product){
+      renderNotFound(code);
+      return;
+    }
+    const product = data.product;
+    const verdict = assessUltraProcessed(product);
+
+    const entry = {
+      code,
+      name: product.product_name || product.product_name_no || product.generic_name || 'Ukjent produkt',
+      brand: (product.brands || '').split(',')[0].trim(),
+      image: product.image_front_small_url || product.image_small_url || '',
+      verdict: verdict.level,
+      time: Date.now()
+    };
+    saveHistoryEntry(entry);
+
+    renderResult(product, code, verdict);
+  }catch(err){
+    content.innerHTML = `<div class="notfound">
+      <div class="ic">${iconWifiOff()}</div>
+      <h3>Kunne ikke koble til</h3>
+      <p>Sjekk internettforbindelsen og prøv igjen.</p>
+      <button class="btn btn-primary" onclick="lookupCode('${code}')">Prøv igjen</button>
+    </div>`;
+  }
+}
+
+/* ---- NOVA-based ultra-processed assessment ---- */
+function assessUltraProcessed(product){
+  const novaGroup = product.nova_group;
+
+  if(novaGroup === 4){
+    return {
+      level: 'red',
+      title: 'Ultraprosessert',
+      desc: 'Denne varen er klassifisert i NOVA-gruppe 4 — ultraprosessert mat. Den inneholder typisk industrielt fremstilte ingredienser, tilsetningsstoffer eller smaksforsterkere som sjelden brukes i hjemmelaget mat.',
+      nova: 4
+    };
+  }
+  if(novaGroup === 1 || novaGroup === 2 || novaGroup === 3){
+    return {
+      level: 'green',
+      title: 'Ikke ultraprosessert',
+      desc: novaGroup === 1
+        ? 'Denne varen er klassifisert i NOVA-gruppe 1 — ubearbeidet eller minimalt bearbeidet mat, som frukt, grønnsaker, kjøtt eller egg uten tilsetninger.'
+        : novaGroup === 2
+        ? 'Denne varen er klassifisert i NOVA-gruppe 2 — bearbeidede ingredienser brukt i matlaging, som olje, smør, sukker eller salt.'
+        : 'Denne varen er klassifisert i NOVA-gruppe 3 — bearbeidet mat med få ingredienser, som brød, ost eller hermetikk uten tilsetningsstoffer.',
+      nova: novaGroup
+    };
+  }
+
+  // No NOVA group from OFF — estimate from ingredients/additives
+  const additives = product.additives_tags || [];
+  const ingredientsText = (product.ingredients_text_no || product.ingredients_text || '').toLowerCase();
+
+  const upMarkers = [
+    'maltodekstrin','maltodextrin','hydrolysert','hydrogenert','isolat','protein isolate',
+    'glukosesirup','fruktosesirup','glucose syrup','aromaer','aroma','smaksforsterker',
+    'emulgator','fortykningsmiddel','stabilisator','konserveringsmiddel','fargestoff',
+    'sötningsmiddel','søtstoff','invertsukker','dekstrose','modifisert stivelse',
+    'high fructose','hydrolyzed','flavour','flavouring'
+  ];
+  let hits = 0;
+  upMarkers.forEach(m => { if(ingredientsText.includes(m)) hits++; });
+
+  if(additives.length >= 3 || hits >= 2){
+    return {
+      level: 'red',
+      title: 'Sannsynlig ultraprosessert',
+      desc: `Open Food Facts har ikke satt en NOVA-gruppe for denne varen, men ingredienslisten inneholder ${additives.length} tilsetningsstoff(er) og flere kjennetegn på industriell bearbeiding (f.eks. smaksforsterkere, emulgatorer eller modifisert stivelse). Dette tyder på at varen er ultraprosessert.`,
+      nova: null
+    };
+  }
+  if(additives.length === 0 && hits === 0 && ingredientsText){
+    return {
+      level: 'green',
+      title: 'Sannsynligvis ikke ultraprosessert',
+      desc: 'Open Food Facts har ikke satt en NOVA-gruppe for denne varen, men ingredienslisten inneholder ingen vanlige tegn på industriell ultraprosessering (få eller ingen tilsetningsstoffer/smaksforsterkere).',
+      nova: null
+    };
+  }
+  return {
+    level: 'amber',
+    title: 'Usikker vurdering',
+    desc: 'Det finnes ikke nok informasjon om denne varen til å avgjøre om den er ultraprosessert. Sjekk ingredienslisten på pakningen — mange tilsetningsstoffer og industrielle ingredienser er ofte tegn på ultraprosessert mat.',
+    nova: null
+  };
+}
+
+/* ---- Render result screen ---- */
+function renderResult(product, code, verdict){
+  const content = document.getElementById('resultContent');
+  const name = product.product_name || product.product_name_no || product.generic_name || 'Ukjent produkt';
+  const brand = (product.brands || '').split(',')[0].trim();
+  const image = product.image_front_url || product.image_url || '';
+  const ingredients = product.ingredients_text_no || product.ingredients_text || '';
+
+  const additives = (product.additives_tags || []).map(a => {
+    const code2 = a.replace('en:','').toUpperCase();
+    return code2;
+  });
+
+  const verdictIcon = verdict.level === 'red' ? iconAlert() : verdict.level === 'green' ? iconCheck() : iconQuestion();
+  const novaLabel = verdict.nova ? `NOVA-gruppe ${verdict.nova}` : 'Anslått (ingen NOVA-data)';
+
+  let html = '';
+
+  html += `<div class="result-header">
+    ${image ? `<img class="result-img" src="${escapeAttr(image)}" alt="">` : `<div class="result-img placeholder">${iconPhoto()}</div>`}
+    <div class="result-title">
+      <h2>${escapeHTML(name)}</h2>
+      ${brand ? `<p class="brand-name">${escapeHTML(brand)}</p>` : ''}
+      <p class="barcode-num">${escapeHTML(code)}</p>
+    </div>
+  </div>`;
+
+  html += `<div class="verdict-card ${verdict.level}">
+    <div class="verdict-icon">${verdictIcon}</div>
+    <div class="verdict-text">
+      <h3>${verdict.title}</h3>
+      <p>${verdict.desc}</p>
+      <div class="nova-badge">${novaLabel}</div>
+    </div>
+  </div>`;
+
+  if(ingredients){
+    html += `<div class="section">
+      <h3>Ingredienser</h3>
+      <div class="section-card ingredients-text">${escapeHTML(ingredients)}
+        ${additives.length ? `<div class="additive-list">${additives.map(a=>`<span class="additive-chip">${escapeHTML(a)}</span>`).join('')}</div>` : ''}
+      </div>
+    </div>`;
+  } else if(additives.length){
+    html += `<div class="section">
+      <h3>Tilsetningsstoffer</h3>
+      <div class="section-card"><div class="additive-list">${additives.map(a=>`<span class="additive-chip">${escapeHTML(a)}</span>`).join('')}</div></div>
+    </div>`;
+  }
+
+  html += `<div class="result-actions">
+    <button class="btn btn-ghost" onclick="goTo('home',{noPush:true})">Til menyen</button>
+    <button class="btn btn-primary" onclick="rescan()">Skann neste</button>
+  </div>`;
+
+  html += `<p class="source-note">Produktinfo fra <a href="https://no.openfoodfacts.org/produkt/${escapeAttr(code)}" target="_blank" rel="noopener">Open Food Facts</a>. Vurderingen er veiledende — sjekk pakningen ved tvil.</p>`;
+
+  content.innerHTML = html;
+}
+
+function renderNotFound(code){
+  const content = document.getElementById('resultContent');
+  content.innerHTML = `<div class="notfound">
+    <div class="ic">${iconQuestion()}</div>
+    <h3>Fant ikke produktet</h3>
+    <p>Strekkoden ${escapeHTML(code)} finnes ikke i databasen ennå. Den kan være ny, norsk og ikke registrert, eller feilskrevet.</p>
+    <button class="btn btn-primary" onclick="goTo('manual',{noPush:true})">Søk på nytt</button>
+  </div>`;
+}
+
+function rescan(){
+  goTo('scan', {noPush:true});
+}
+
+/* ---- icons ---- */
+function iconCheck(){ return `<svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`; }
+function iconAlert(){ return `<svg viewBox="0 0 24 24" fill="none"><path d="M12 9v4M12 17h.01M10.3 3.86L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.86a2 2 0 0 0-3.4 0Z" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`; }
+function iconQuestion(){ return `<svg viewBox="0 0 24 24" fill="none"><path d="M9.09 9a3 3 0 1 1 5.83 1c0 2-3 3-3 3M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/></svg>`; }
+function iconPhoto(){ return `<svg viewBox="0 0 24 24" fill="none" width="28" height="28"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="10" r="1.6" stroke="currentColor" stroke-width="1.6"/><path d="M21 16l-5-5-9 9" stroke="currentColor" stroke-width="1.6"/></svg>`; }
+function iconWifiOff(){ return `<svg viewBox="0 0 24 24" fill="none" width="28" height="28"><path d="M1 1l22 22M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.58 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`; }
+
+/* ============================================================
+   SERVICE WORKER (offline shell for PWA)
+============================================================ */
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
